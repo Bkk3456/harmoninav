@@ -1,0 +1,18 @@
+@'
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+momenv/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Logs, local runtime data & secrets
+*.log
+*.sqlite*
+*.db
+.env
+'@ | Out-File -FilePath .gitignore -Encoding utf8
