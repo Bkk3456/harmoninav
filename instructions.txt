@@ -1,0 +1,90 @@
+Setup instructions for your teammate
+
+Send her harmoninav_v4.zip, plus the steps below. The zip has no top-level folder, so it must be extracted into a new, empty folder. If she extracts it straight into Downloads, the files will spill everywhere.
+
+Step 0: Prerequisites (once)
+Python 3.10 or newer. Check with:
+bash
+  python --version        # Windows: py --version
+
+If it’s missing or older, install from python.org. On Windows, tick “Add Python to PATH” during install.
+
+Chrome (recommended) for the browser audio.
+Step 1: Extract the zip into its own folder
+
+Windows (PowerShell), from the folder containing the zip:
+
+powershell
+Expand-Archive harmoninav_v4.zip -DestinationPath harmoninav
+cd harmoninav
+
+macOS / Linux:
+
+bash
+unzip harmoninav_v4.zip -d harmoninav
+cd harmoninav
+
+She should now see these inside the folder: app.py, web_app.py, study.py, analyze.py, requirements.txt, and the folders harmoninav/, web/, data/.
+
+Step 2: Create and activate a virtual environment
+
+Windows (PowerShell):
+
+powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+
+If PowerShell blocks activation, run this once, then activate again:
+
+powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+
+macOS / Linux:
+
+bash
+python3 -m venv .venv
+source .venv/bin/activate
+
+The prompt should now start with (.venv). She needs to activate it again every time she opens a new terminal.
+
+Step 3: Install the dependencies
+bash
+pip install -r requirements.txt
+Step 4: Check that the engine works (about 1 second)
+bash
+python -c "from harmoninav.graph_engine import *; G=build_graph(); print(G); print(shortest(G,'C','F#','combined'))"
+
+Expected output: DiGraph with 72 nodes and 5112 edges, then ['C', 'Fm', 'Db', 'F#']. If this fails, she should stop and send you the error text.
+
+Step 5: Run the app (pick either one, or both in separate terminals)
+
+Streamlit version:
+
+bash
+streamlit run app.py
+
+It opens at http://localhost:8501. If it asks for an email on first launch, she can just press Enter.
+
+HTML/CSS/JS version (light and dark theme):
+
+bash
+python web_app.py
+
+It opens at http://localhost:8000. Press Ctrl+C in the terminal to stop either one.
+
+Quick check in the app: choose start C, destination F#, press Navigate, then press Compare: A then B. She should hear the direct jump, then the bridge, with the nodes lighting up in time. If there’s no sound, she should check the tab volume and try Chrome.
+
+Step 6 (later): Listening study
+bash
+python study.py
+
+This creates a study/ folder with clip_01.wav, clip_02.wav, and so on, plus key.csv and ratings.csv.
+
+Give raters the .wav files only, never key.csv.
+Fill each rater’s 1 to 5 scores into a column of study/ratings.csv.
+When at least 8 clips have ratings, run:
+bash
+  python analyze.py
+Step 7 (optional): Real chord data
+
+Put chord-annotation .txt files into the data/ folder (for example McGill Billboard files). The app picks them up automatically on the next run, and no code change is needed. 

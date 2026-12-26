@@ -1,0 +1,22 @@
+clip,pair,generator,path
+clip_01,E7->Fm,direct+dijkstra_combined+dijkstra_prob,E7 Fm
+clip_02,E7->Fm,markov,E7 A Em7b5 Fmaj7 Dm Fm
+clip_03,B7->G7,random,B7 Db G G7
+clip_04,B7->G7,dijkstra_fifths,B7 E A D G7
+clip_05,E7->Fm,random,E7 Fm7b5 Bbm7 Fm
+clip_06,Dm->Eb,dijkstra_combined,Dm Bb Eb
+clip_07,E7->Fm,dijkstra_vl2,E7 Dbm7 Db7 Dbmaj7 Fm
+clip_08,Dm->Eb,random,Dm Gm7 Ab Eb
+clip_09,Dbm->Am7,random,Dbm Fmaj7 Cm Am7
+clip_10,Dm->Eb,dijkstra_vl2,Dm D Ebm Eb
+clip_11,Dbm->Am7,dijkstra_fifths,Dbm F# B E Am7
+clip_12,Dm->Eb,markov,Dm C Am F#m7b5 B7 Eb
+clip_13,B7->G7,markov,B7 Em7 A D Em G7
+clip_14,B7->G7,dijkstra_vl2,B7 Abm7 Abm7b5 Gmaj7 G7
+clip_15,Dm->Eb,dijkstra_fifths,Dm G C F Bb Eb
+clip_16,E7->Fm,dijkstra_fifths,E7 A D G C Fm
+clip_17,B7->G7,direct+dijkstra_combined+dijkstra_prob,B7 G7
+clip_18,Dbm->Am7,dijkstra_vl2,Dbm Amaj7 A7 Am7
+clip_19,Dm->Eb,direct+dijkstra_prob,Dm Eb
+clip_20,Dbm->Am7,markov,Dbm Fmaj7 Am Gm7 F Am7
+clip_21,Dbm->Am7,direct+dijkstra_combined+dijkstra_prob,Dbm Am7

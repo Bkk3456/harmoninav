@@ -1,0 +1,6 @@
+streamlit>=1.36
+networkx>=3.2
+numpy>=1.26
+pandas>=2.1
+pyvis>=0.3.2
+mido>=1.3

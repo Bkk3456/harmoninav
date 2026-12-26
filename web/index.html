@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HarmoniNav</title>
+<style>
+:root{--bg:#faf7f0;--card:#ffffff;--ink:#2b3040;--muted:#6b7280;--line:#e6dfcf;--a:#d4a017;--onA:#1b2433;--b:#1e3a5f;--hl:#1e3a5f;--node:#f4efe2;
+--smooth:#3f9d6a;--mid:#e0a526;--jar:#d9534f;--chip:#fbf8f1}
+[data-theme=dark]{--bg:#0f1b2d;--card:#16263d;--ink:#e8edf5;--muted:#9fb0c8;--line:#2c4366;--a:#e6b84a;--onA:#14213a;--b:#6c9bd8;--hl:#e6b84a;--node:#1e3350;--chip:#1b2f4a}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;transition:background .25s,color .25s}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.logo{font-size:24px;font-weight:700;color:var(--hl)}.sub{color:var(--muted);font-size:13px}
+#tbtn{padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:14px}
+main{display:grid;grid-template-columns:300px 1fr;gap:18px;padding:0 28px 28px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+select,input[type=number]{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--node);color:var(--ink);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--a)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--node);padding:8px;cursor:pointer;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--a);color:var(--onA)}
+.go{width:100%;margin-top:16px;padding:11px;border:0;border-radius:8px;font-size:15px;font-weight:700;color:var(--onA);background:var(--a);cursor:pointer}
+.go:hover{filter:brightness(1.05)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.chip{flex:1;min-width:120px;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.chip b{display:block;font-size:20px;color:var(--hl)}.chip span{font-size:11px;color:var(--muted)}
+.route{font-size:18px;font-weight:600;margin:6px 0 10px;line-height:1.6}
+.route i{color:var(--a);font-style:normal;margin:0 4px}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
+.step{background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:10px}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:6px 0;overflow:hidden}.bar div{height:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:11px;text-transform:uppercase}
+h3{margin:14px 0 6px}.err{color:var(--jar);font-weight:600;margin-top:10px}
+</style></head><body>
+<header><div><div class="logo">HarmoniNav</div><div class="sub">GPS for chord progressions</div></div><button id="tbtn"></button></header>
+<main>
+<section class="card"><label>Start chord</label><select id="start"></select>
+<label>Destination chord</label><select id="end"></select>
+<label>Mode</label><div class="seg"><button id="m1" class="on">Dijkstra</button><button id="m2">Markov walk</button></div>
+<div id="dj"><label>Cost function</label><select id="cost"></select></div>
+<div id="mk" style="display:none"><label>Max steps K: <span id="Kv">8</span></label><input type="range" id="K" min="2" max="16" value="8">
+<label>Minimum steps: <span id="Mv">3</span></label><input type="range" id="M" min="0" max="12" value="3">
+<label>Random seed</label><input type="number" id="seed" value="1"></div>
+<label>Tempo: <span id="Bv">80</span> BPM (applies from the next repeat)</label><input type="range" id="bpm" min="50" max="160" value="80">
+<button class="go" id="go">Navigate</button><div class="err" id="err"></div></section>
+<section class="card" id="stage"><div class="sub">Pick two chords and press Navigate.</div></section>
+</main>
+<script src="/hn_core.js"></script>
+<script>
+const $=id=>document.getElementById(id);let META,mode="dijkstra";
+function setTheme(t){document.documentElement.dataset.theme=t;$("tbtn").textContent=t=="dark"?"\u2600 Light":"\u263E Dark";try{localStorage.setItem("hn-theme",t)}catch(e){}}
+let saved=null;try{saved=localStorage.getItem("hn-theme")}catch(e){}
+setTheme(saved||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+$("tbtn").onclick=()=>setTheme(document.documentElement.dataset.theme=="dark"?"light":"dark");
+function fill(sel,items,def){sel.innerHTML="";items.forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;sel.appendChild(o)});if(def)sel.value=def}
+fetch("/api/meta").then(r=>r.json()).then(m=>{META=m;const c=m.chords.map(x=>[x,x]);fill($("start"),c,"C");fill($("end"),c,"F#");fill($("cost"),Object.entries(m.costs))});
+["K","M","bpm"].forEach(i=>$(i).oninput=()=>$({K:"Kv",M:"Mv",bpm:"Bv"}[i]).textContent=$(i).value);
+function setMode(m){mode=m;$("m1").className=m=="dijkstra"?"on":"";$("m2").className=m=="markov"?"on":"";$("dj").style.display=m=="dijkstra"?"block":"none";$("mk").style.display=m=="markov"?"block":"none"}
+$("m1").onclick=()=>setMode("dijkstra");$("m2").onclick=()=>setMode("markov");
+const col=l=>({smooth:"var(--smooth)",moderate:"var(--mid)",jarring:"var(--jar)"})[l];
+$("go").onclick=()=>{$("err").textContent="";
+const q={start:$("start").value,end:$("end").value,mode:mode,cost:$("cost").value,K:$("K").value,min_steps:$("M").value,seed:$("seed").value};
+fetch("/api/navigate",{method:"POST",body:JSON.stringify(q)}).then(r=>r.json()).then(r=>{if(r.error){$("err").textContent=r.error;return}render(r)})};
+function render(D){const s=D.stats;
+$("stage").innerHTML=`<div class="chips"><div class="chip"><b>${s.n}</b><span>chords</span></div><div class="chip"><b>${s.cost}</b><span>cost (${s.cost_name})</span></div>
+<div class="chip"><b>${s.avg_vl}</b><span>avg semitones / step</span></div></div>
+<div class="route">${D.path.join(" <i>\u279C</i> ")}</div><div id="hnroot"></div>
+<h3>Jar meter</h3><div class="steps">${D.rows.map(r=>`<div class="step"><b>${r.from} \u279C ${r.to}</b><div class="bar"><div style="width:${Math.min(100,r.voice_leading/7*100)}%;background:${col(r.level)}"></div></div>
+<span class="sub">${r.voice_leading} semitones \u00B7 ${r.shared_notes} shared \u00B7 ${r.level}</span></div>`).join("")}</div>
+<h3>Cost functions compared</h3><table><tr><th>Cost</th><th>Path</th><th>Steps</th><th>Total semitones</th><th>Worst leap</th></tr>
+${D.compare.map(c=>`<tr><td>${c.cost}</td><td>${c.path.join(" \u279C ")}</td><td>${c.steps}</td><td>${c.total}</td><td>${c.worst}</td></tr>`).join("")}</table>`;
+HN.mount($("hnroot"),{pos:META.pos,nodes:META.chords,tracks:D.tracks,bpm:+$("bpm").value,beats:2},{getBpm:()=>+$("bpm").value})}
+</script></body></html>
